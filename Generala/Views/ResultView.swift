@@ -6,7 +6,6 @@ struct ResultView: View {
     let game: Game
 
     @Environment(GameController.self) private var controller
-    @State private var showScoreboard = false
 
     private var winnerNames: [String] {
         game.winners.map { game.players[$0].name }
@@ -73,9 +72,9 @@ struct ResultView: View {
                     .controlSize(.large)
 
                     Button {
-                        showScoreboard = true
+                        controller.showResult = false
                     } label: {
-                        WideButtonLabel(title: "Ver planillas", systemImage: "list.number")
+                        WideButtonLabel(title: "Volver a la planilla", systemImage: "tablecells")
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
@@ -94,10 +93,6 @@ struct ResultView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Fin de la partida")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden()
-        .sheet(isPresented: $showScoreboard) {
-            ScoreboardView(game: game)
-        }
     }
 
     /// Puesto con empates compartidos («1, 1, 3»). Con Generala servida, el ganador es 1.º

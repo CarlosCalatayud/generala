@@ -34,18 +34,18 @@ El sistema SHALL pedir un nombre por jugador, eliminar los espacios al principio
 
 #### Scenario: Alta rápida
 - **WHEN** se abre el alta de jugadores
-- **THEN** aparecen dos jugadores con los nombres «Jugador 1» y «Jugador 2», listos para editar
+- **THEN** aparecen dos jugadores con los nombres «Anita que hasés» y «Meme la combativa», listos para editar
+
+#### Scenario: Jugador añadido
+- **WHEN** se añade un tercer jugador
+- **THEN** recibe el nombre por defecto «Jugador 3»
 
 ### Requirement: Orden de juego
-El sistema SHALL hacer jugar a los jugadores en el orden en que aparecen en el formulario de alta, empezando por el primero y volviendo al primero tras el último. El formulario SHALL permitir reordenar y quitar jugadores antes de empezar.
+El orden del alta SHALL ser el orden de las columnas de la planilla. El formulario SHALL permitir reordenar y quitar jugadores antes de empezar.
 
-#### Scenario: Primer turno
+#### Scenario: Columnas en orden
 - **WHEN** se inicia una partida con «Ana», «Beto» y «Caro», en ese orden
-- **THEN** el jugador activo es «Ana»
-
-#### Scenario: Rotación
-- **WHEN** «Caro», la última de la lista, registra una categoría
-- **THEN** el jugador activo pasa a ser «Ana»
+- **THEN** la planilla muestra las columnas «Ana», «Beto» y «Caro», de izquierda a derecha
 
 ### Requirement: Sustitución de una partida en curso
 El sistema MUST pedir confirmación antes de reemplazar una partida en curso por una nueva.

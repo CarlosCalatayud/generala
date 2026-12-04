@@ -2,27 +2,23 @@
 
 ## Purpose
 
-Garantiza que una partida en curso sobreviva al cierre de la app, guardándola localmente sin conexión y restaurándola exactamente donde quedó.
+Garantiza que la planilla sobreviva al cierre de la app, guardándola localmente sin conexión y restaurándola exactamente como quedó.
 
 ## ADDED Requirements
 
 ### Requirement: Guardado automático
-El sistema SHALL guardar la partida en el almacenamiento local del dispositivo tras cada cambio relevante: inicio de partida, tirada, conservación o liberación de un dado, registro de una categoría y fin de partida. El guardado MUST funcionar sin conexión.
+El sistema SHALL guardar la partida en el almacenamiento local del dispositivo al empezarla y tras cada anotación, corrección o borrado de una casilla. El guardado MUST funcionar sin conexión.
 
-#### Scenario: Guardado tras conservar un dado
-- **WHEN** el jugador conserva el segundo dado
-- **THEN** la partida guardada refleja que ese dado está conservado
+#### Scenario: Guardado tras anotar
+- **WHEN** se anota «3 dados · 12 puntos» en la fila 4 de un jugador
+- **THEN** la partida guardada refleja esa casilla
 
-### Requirement: Restauración a mitad de turno
-Al reabrir la app con una partida en curso guardada, el sistema SHALL restaurar los jugadores y su orden, las categorías registradas con sus puntos, el jugador activo, los valores de los dados, los dados conservados, el número de tiradas hechas y si la Generala se anotó en un turno anterior.
+### Requirement: Restauración
+Al reabrir la app con una partida en curso guardada, el sistema SHALL restaurar los jugadores y su orden y todas las casillas con lo anotado.
 
-#### Scenario: Reabrir a mitad de turno
-- **WHEN** «Beto» está en la tirada 2 con los dados 3, 3, 5, 3 y 1, conserva los tres 3, y la app se cierra y se vuelve a abrir
-- **THEN** «Continuar partida» lleva a «Beto» en la tirada 2 con los dados 3, 3, 5, 3 y 1, los tres 3 conservados y una tirada restante
-
-#### Scenario: Continuar tras restaurar
-- **WHEN** se restaura la partida anterior y «Beto» vuelve a tirar
-- **THEN** solo cambian los dados 5 y 1 y el contador indica la tirada 3 de 3
+#### Scenario: Reabrir a mitad de partida
+- **WHEN** «Ana» tiene 3 dados de 4 y Generala 50, «Beto» tiene la Escalera tachada, y la app se cierra y se vuelve a abrir
+- **THEN** «Continuar partida» muestra la misma tabla, y «Ana» puede anotar la Doble Generala
 
 ### Requirement: Inicio con o sin partida guardada
 La pantalla de inicio SHALL ofrecer «Continuar partida» solo cuando hay una partida guardada sin terminar.
@@ -36,7 +32,7 @@ La pantalla de inicio SHALL ofrecer «Continuar partida» solo cuando hay una pa
 - **THEN** el inicio muestra «Nueva partida» y «Continuar partida»
 
 ### Requirement: Datos guardados no válidos
-Si los datos guardados no se pueden leer o son incoherentes, el sistema SHALL descartarlos sin cerrarse y SHALL tratar la app como si no hubiera partida guardada.
+Si los datos guardados no se pueden leer, son de una versión anterior o son incoherentes (por ejemplo, un valor imposible en una casilla), el sistema SHALL descartarlos sin cerrarse y SHALL tratar la app como si no hubiera partida guardada.
 
 #### Scenario: Archivo dañado
 - **WHEN** el archivo de partida guardada contiene datos no válidos

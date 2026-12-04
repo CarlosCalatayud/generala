@@ -64,11 +64,6 @@
       </BuildableProductRunnable>
       <EnvironmentVariables>
          <EnvironmentVariable
-            key = "GENERALA_DADOS"
-            value = "4,4,4,2,6,1,3"
-            isEnabled = "NO">
-         </EnvironmentVariable>
-         <EnvironmentVariable
             key = "GENERALA_BORRAR_PARTIDA"
             value = "1"
             isEnabled = "NO">

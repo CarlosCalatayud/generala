@@ -20,7 +20,7 @@ struct HomeView: View {
                             VStack(spacing: 2) {
                                 Label("Continuar partida", systemImage: "play.fill")
                                     .font(.headline)
-                                Text("Turno de \(game.currentPlayer.name) · Ronda \(game.currentRound) de \(ScoreCategory.allCases.count)")
+                                Text("\(game.players.map { $0.name }.spanishList) · \(game.filledCells) de \(game.totalCells) casillas")
                                     .font(.subheadline)
                                     .opacity(0.9)
                             }
@@ -79,10 +79,10 @@ struct HomeView: View {
     private var header: some View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
-                DieView(value: 5, isHeld: false, isBlank: false, spin: 0)
+                DieView(value: 5)
                     .frame(width: 56)
                     .rotationEffect(.degrees(-8))
-                DieView(value: 6, isHeld: false, isBlank: false, spin: 0)
+                DieView(value: 6)
                     .frame(width: 56)
                     .rotationEffect(.degrees(6))
             }
@@ -91,7 +91,7 @@ struct HomeView: View {
             Text("Generala")
                 .font(.largeTitle.weight(.heavy))
                 .accessibilityAddTraits(.isHeader)
-            Text("Dados para 2 a 6 jugadores en un mismo iPhone, sin conexión.")
+            Text("Anotador para jugar con dados de verdad, de 2 a 6 jugadores, sin conexión.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

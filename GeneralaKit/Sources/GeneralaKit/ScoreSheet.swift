@@ -1,23 +1,26 @@
 import Foundation
 
-/// Lo registrado en una categoría.
+/// Lo anotado en una casilla de la planilla.
 public enum ScoreEntry: Codable, Equatable, Hashable, Sendable {
-    /// Anotada con puntos. `diceCount` guarda cuántos dados de la cara se usaron (solo numéricas).
+    /// Anotada con puntos. `diceCount` guarda cuántos dados de la cara salieron (solo numéricas).
     case scored(points: Int, diceCount: Int?)
     /// Tachada: 0 puntos.
     case scratched
+    /// Generala servida (cinco iguales en la primera tirada): gana la partida.
+    case servida
 
     public var points: Int {
         switch self {
         case let .scored(points, _): return points
         case .scratched: return 0
+        case .servida: return Scoring.generalaPoints
         }
     }
 
     public var isScratched: Bool { self == .scratched }
 }
 
-/// Planilla de un jugador: qué categorías tiene cerradas y con cuántos puntos.
+/// Planilla de un jugador: qué casillas tiene anotadas y con cuántos puntos.
 public struct ScoreSheet: Codable, Equatable, Hashable, Sendable {
     public private(set) var entries: [ScoreCategory: ScoreEntry]
 
@@ -33,10 +36,6 @@ public struct ScoreSheet: Codable, Equatable, Hashable, Sendable {
         entries[category] == nil
     }
 
-    public var openCategories: [ScoreCategory] {
-        ScoreCategory.allCases.filter(isOpen)
-    }
-
     public var isComplete: Bool {
         ScoreCategory.allCases.allSatisfy { entries[$0] != nil }
     }
@@ -47,16 +46,15 @@ public struct ScoreSheet: Codable, Equatable, Hashable, Sendable {
         entries.values.reduce(0) { $0 + $1.points }
     }
 
-    /// Registra una categoría libre. Devuelve `false` si ya estaba cerrada.
-    @discardableResult
-    mutating func record(_ entry: ScoreEntry, in category: ScoreCategory) -> Bool {
-        guard isOpen(category) else { return false }
+    public var hasGeneralaServida: Bool { entries[.generala] == .servida }
+
+    /// Anota, cambia o borra (`nil`) una casilla, sin validar las reglas.
+    mutating func set(_ entry: ScoreEntry?, in category: ScoreCategory) {
         entries[category] = entry
-        return true
     }
 
-    /// Descripción para el marcador: «Pendiente», «Tachada · 0 puntos»,
-    /// «3 dados de 4 · 12 puntos» o «Full · 35 puntos».
+    /// Descripción para la planilla: «Pendiente», «Tachada · 0 puntos»,
+    /// «3 dados de 4 · 12 puntos» o «Full servido · 35 puntos».
     public func summary(for category: ScoreCategory) -> String {
         Scoring.describe(entries[category], for: category)
     }

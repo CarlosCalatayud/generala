@@ -5,31 +5,31 @@ struct RulesView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let sections: [(title: String, text: String)] = [
-        ("Turno",
-         "Tienes hasta tres tiradas de cinco dados. Entre tiradas, toca un dado para conservarlo (verás un candado) o liberarlo; al volver a tirar solo cambian los dados libres. Tras cualquier tirada, anota el resultado en una categoría libre o tacha una para registrar 0 puntos. El turno termina al registrar una categoría."),
+        ("Cómo se usa",
+         "Se juega con cinco dados de verdad. Cada jugador tiene hasta tres tiradas por turno y, al terminar, anota el resultado en una casilla libre de su columna (o la tacha con 0 puntos). En la planilla, toca la casilla y elige el valor en el desplegable. Si te equivocas, toca la casilla otra vez para cambiarla o borrarla."),
         ("Del 1 al 6",
-         "Suma solo los dados de esa cara. Con 4, 4, 4, 2 y 6, el 4 vale 12 puntos (3 dados de 4), el 2 vale 2 y el 6 vale 6. Si no hay dados de esa cara, solo puedes tacharla."),
+         "Elige cuántos dados de esa cara salieron. Con 4, 4, 4, 2 y 6, en la fila del 4 eliges «3 dados» y se anotan 12 puntos."),
         ("Escalera",
-         "1-2-3-4-5 o 2-3-4-5-6, en cualquier orden. Vale 20 puntos, o 25 si sale en la primera tirada."),
+         "1-2-3-4-5 o 2-3-4-5-6, en cualquier orden. Armada vale 20 puntos; servida (en la primera tirada), 25."),
         ("Full",
-         "Tres dados iguales y otros dos iguales entre sí. Vale 30 puntos, o 35 en la primera tirada."),
+         "Tres dados iguales y otros dos iguales entre sí. Armado vale 30 puntos; servido, 35."),
         ("Póker",
-         "Cuatro dados iguales y un quinto distinto. Vale 40 puntos, o 45 en la primera tirada."),
+         "Cuatro dados iguales y un quinto distinto. Armado vale 40 puntos; servido, 45."),
         ("Generala",
          "Cinco dados iguales en la segunda o tercera tirada: 50 puntos."),
         ("Generala servida",
-         "Si sacas cinco iguales en la primera tirada del turno, ganas la partida al instante, sin importar los puntos ni las categorías usadas."),
+         "Cinco iguales en la primera tirada del turno: quien la saca gana la partida al instante, sin importar los puntos. Se anota en la fila de Generala eligiendo «Servida»."),
         ("Doble Generala",
-         "Cinco iguales en la segunda o tercera tirada de un turno posterior a haber anotado 50 en Generala. Vale 100 puntos. Una Generala tachada no la habilita."),
+         "Otra Generala después de haber anotado 50 en Generala. Vale 100 puntos. Una Generala tachada no la habilita."),
         ("Final",
-         "Si nadie saca Generala servida, la partida termina cuando todos completan sus 11 categorías. Gana quien sume más puntos; si hay empate, ganan todos los empatados."),
+         "Si nadie saca Generala servida, la partida termina cuando todas las casillas de la planilla están anotadas. Gana quien sume más puntos; si hay empate, ganan todos los empatados."),
     ]
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("De 2 a 6 jugadores se turnan en el mismo iPhone, en el orden en que se apuntaron.")
+                    Text("De 2 a 6 jugadores juegan por turnos, en el orden de las columnas de la planilla.")
                         .font(.body)
                         .foregroundStyle(.secondary)
                     ForEach(sections, id: \.title) { section in

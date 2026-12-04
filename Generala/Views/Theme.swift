@@ -8,7 +8,6 @@ enum Theme {
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
     static let dieFace = Color(uiColor: .systemBackground)
     static let dieBorder = Color(uiColor: .separator)
-    static let heldFill = Color.accentColor.opacity(0.16)
     static let scratch = Color.red
     static let winner = Color.orange
 
@@ -45,6 +44,7 @@ extension ScoreCategory {
 struct CategoryBadge: View {
     let category: ScoreCategory
     var dimmed = false
+    var size: CGFloat = 40
 
     var body: some View {
         ZStack {
@@ -52,15 +52,15 @@ struct CategoryBadge: View {
                 .fill(dimmed ? Color.secondary.opacity(0.15) : Color.accentColor.opacity(0.15))
             if let face = category.face {
                 Text("\(face)")
-                    .font(.title3.weight(.bold))
+                    .font(.system(size: size * 0.45, weight: .bold))
                     .monospacedDigit()
             } else if let symbol = category.symbolName {
                 Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
+                    .font(.system(size: size * 0.42, weight: .semibold))
             }
         }
         .foregroundStyle(dimmed ? Color.secondary : Color.accentColor)
-        .frame(width: 40, height: 40)
+        .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 }

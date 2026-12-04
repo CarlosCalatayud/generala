@@ -1,98 +1,55 @@
 import Foundation
 
-/// Reglas de puntuación puras, sin estado.
+/// Reglas de puntuación del anotador, sin estado: qué se puede anotar en cada casilla.
 public enum Scoring {
     public static let straightPoints = 20
     public static let fullHousePoints = 30
     public static let pokerPoints = 40
-    public static let firstRollBonus = 5
+    /// Bono por formar la jugada en la primera tirada («servida»).
+    public static let servidaBonus = 5
     public static let generalaPoints = 50
     public static let doubleGeneralaPoints = 100
 
-    /// Cuántos dados muestran cada cara (índice 1…6; el índice 0 no se usa).
-    public static func counts(_ dice: [Int]) -> [Int] {
-        var counts = Array(repeating: 0, count: 7)
-        for value in dice where (1...6).contains(value) {
-            counts[value] += 1
-        }
-        return counts
-    }
-
-    public static func isStraight(_ dice: [Int]) -> Bool {
-        let sorted = dice.sorted()
-        return sorted == [1, 2, 3, 4, 5] || sorted == [2, 3, 4, 5, 6]
-    }
-
-    public static func isFullHouse(_ dice: [Int]) -> Bool {
-        guard dice.count == 5 else { return false }
-        return counts(dice).filter { $0 > 0 }.sorted() == [2, 3]
-    }
-
-    public static func isPoker(_ dice: [Int]) -> Bool {
-        guard dice.count == 5 else { return false }
-        return counts(dice).filter { $0 > 0 }.sorted() == [1, 4]
-    }
-
-    public static func isFiveOfAKind(_ dice: [Int]) -> Bool {
-        guard dice.count == 5, let first = dice.first, (1...6).contains(first) else { return false }
-        return dice.allSatisfy { $0 == first }
-    }
-
-    /// Cinco iguales en la primera tirada del turno: victoria inmediata.
-    public static func isGeneralaServida(dice: [Int], rollNumber: Int) -> Bool {
-        rollNumber == 1 && isFiveOfAKind(dice)
-    }
-
-    /// Puntos que se anotarían en `category` con los dados actuales.
-    /// Devuelve `nil` si la categoría está cerrada o la jugada no es válida
-    /// (en ese caso solo puede tacharse).
-    public static func evaluate(
-        _ category: ScoreCategory,
-        dice: [Int],
-        rollNumber: Int,
-        sheet: ScoreSheet
-    ) -> ScoreEntry? {
-        guard sheet.isOpen(category), (1...3).contains(rollNumber), dice.count == 5 else { return nil }
-        let firstRoll = rollNumber == 1
-        let bonus = firstRoll ? firstRollBonus : 0
-
-        if let face = category.face {
-            let count = counts(dice)[face]
-            return count > 0 ? .scored(points: count * face, diceCount: count) : nil
-        }
-
+    /// Puntos de una jugada especial armada (sin bono), o `nil` para las numéricas y la Generala.
+    static func basePoints(_ category: ScoreCategory) -> Int? {
         switch category {
-        case .straight:
-            return isStraight(dice) ? .scored(points: straightPoints + bonus, diceCount: nil) : nil
-        case .fullHouse:
-            return isFullHouse(dice) ? .scored(points: fullHousePoints + bonus, diceCount: nil) : nil
-        case .poker:
-            return isPoker(dice) ? .scored(points: pokerPoints + bonus, diceCount: nil) : nil
-        case .generala:
-            guard !firstRoll, isFiveOfAKind(dice) else { return nil }
-            return .scored(points: generalaPoints, diceCount: nil)
-        case .doubleGenerala:
-            guard !firstRoll, isFiveOfAKind(dice), hasScoredGenerala(sheet) else { return nil }
-            return .scored(points: doubleGeneralaPoints, diceCount: nil)
-        default:
-            return nil
+        case .straight: return straightPoints
+        case .fullHouse: return fullHousePoints
+        case .poker: return pokerPoints
+        default: return nil
         }
+    }
+
+    /// Valores que ofrece el desplegable de una casilla, sin contar «Tachar».
+    /// - Del 1 al 6: de 1 a 5 dados de esa cara.
+    /// - Escalera, Full y Póker: armada o servida (+5).
+    /// - Generala: armada (50) o servida (gana la partida).
+    /// - Doble Generala: 100, solo si la Generala ya está anotada con 50.
+    public static func options(for category: ScoreCategory, sheet: ScoreSheet) -> [ScoreEntry] {
+        if let face = category.face {
+            return (1...5).map { .scored(points: $0 * face, diceCount: $0) }
+        }
+        if let base = basePoints(category) {
+            return [.scored(points: base, diceCount: nil), .scored(points: base + servidaBonus, diceCount: nil)]
+        }
+        switch category {
+        case .generala:
+            return [.scored(points: generalaPoints, diceCount: nil), .servida]
+        case .doubleGenerala:
+            return hasScoredGenerala(sheet) ? [.scored(points: doubleGeneralaPoints, diceCount: nil)] : []
+        default:
+            return []
+        }
+    }
+
+    /// Tachar siempre es válido; el resto debe ser una de las opciones de la casilla.
+    public static func isValid(_ entry: ScoreEntry, for category: ScoreCategory, sheet: ScoreSheet) -> Bool {
+        entry == .scratched || options(for: category, sheet: sheet).contains(entry)
     }
 
     /// La Doble Generala solo se habilita si la Generala se anotó con 50 (no tachada).
     public static func hasScoredGenerala(_ sheet: ScoreSheet) -> Bool {
         sheet[.generala] == .scored(points: generalaPoints, diceCount: nil)
-    }
-
-    /// Todas las categorías válidas para anotar con la tirada actual.
-    public static func options(dice: [Int], rollNumber: Int, sheet: ScoreSheet) -> [ScoreCategory: ScoreEntry] {
-        var result: [ScoreCategory: ScoreEntry] = [:]
-        for category in ScoreCategory.allCases {
-            if let entry = evaluate(category, dice: dice, rollNumber: rollNumber, sheet: sheet) {
-                result[category] = entry
-            }
-        }
-        return result
     }
 
     // MARK: - Textos
@@ -105,16 +62,55 @@ public enum Scoring {
         count == 1 ? "1 dado de \(face)" : "\(count) dados de \(face)"
     }
 
-    /// Descripción de una entrada de la planilla.
+    /// Si una jugada especial se anotó con el bono de primera tirada.
+    static func isServida(_ entry: ScoreEntry, for category: ScoreCategory) -> Bool {
+        if entry == .servida { return true }
+        guard let base = basePoints(category) else { return false }
+        return entry == .scored(points: base + servidaBonus, diceCount: nil)
+    }
+
+    /// Adjetivo «servida/servido» concordado con la jugada.
+    static func servidaWord(_ category: ScoreCategory) -> String {
+        switch category {
+        case .fullHouse, .poker: return "servido"
+        default: return "servida"
+        }
+    }
+
+    /// Texto de una opción del desplegable: «3 dados · 12 puntos», «Servido · 35 puntos»…
+    public static func optionTitle(_ entry: ScoreEntry, for category: ScoreCategory) -> String {
+        switch entry {
+        case .scratched:
+            return "Tachar · 0 puntos"
+        case .servida:
+            return "Servida · gana la partida"
+        case let .scored(points, diceCount):
+            if category.face != nil, let diceCount {
+                return "\(diceCount == 1 ? "1 dado" : "\(diceCount) dados") · \(pointsText(points))"
+            }
+            if isServida(entry, for: category) {
+                return "\(servidaWord(category).capitalized) · \(pointsText(points))"
+            }
+            if category == .doubleGenerala { return pointsText(points) }
+            return "\(category == .fullHouse || category == .poker ? "Armado" : "Armada") · \(pointsText(points))"
+        }
+    }
+
+    /// Descripción de una casilla de la planilla.
     public static func describe(_ entry: ScoreEntry?, for category: ScoreCategory) -> String {
         guard let entry else { return "Pendiente" }
         switch entry {
         case .scratched:
             return "Tachada · 0 puntos"
+        case .servida:
+            return "Generala servida · gana la partida"
         case let .scored(points, diceCount):
             if let face = category.face {
                 let count = diceCount ?? (points / face)
                 return "\(diceText(count: count, face: face)) · \(pointsText(points))"
+            }
+            if isServida(entry, for: category) {
+                return "\(category.name) \(servidaWord(category)) · \(pointsText(points))"
             }
             return "\(category.name) · \(pointsText(points))"
         }

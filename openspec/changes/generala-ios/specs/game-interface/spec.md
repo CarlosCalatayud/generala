@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Describe las pantallas de la app y los requisitos de presentación, accesibilidad y apariencia que permiten jugar cómodamente en un iPhone compartido.
+Describe las pantallas de la app y los requisitos de presentación, accesibilidad y apariencia para anotar cómodamente una partida en un iPhone compartido.
 
 ## ADDED Requirements
 
@@ -11,72 +11,61 @@ Todos los textos de la app SHALL estar en español y la app MUST funcionar sin c
 
 #### Scenario: Modo avión
 - **WHEN** el iPhone está en modo avión
-- **THEN** se puede crear, jugar, guardar y continuar una partida
+- **THEN** se puede crear, anotar, guardar y continuar una partida
+
+### Requirement: Pantalla de bienvenida
+Al abrir la app, el sistema SHALL mostrar a pantalla completa el mensaje «AGUANTE ARGENTINA!!!» en letras grandes, con los colores celeste y blanco y un sol. SHALL desaparecer sola a los 2 segundos o al tocarla, y luego mostrar el inicio.
+
+#### Scenario: Abrir la app
+- **WHEN** se abre la app
+- **THEN** aparece «AGUANTE ARGENTINA!!!» y, a los 2 segundos, el inicio
+
+#### Scenario: Saltar la bienvenida
+- **WHEN** el usuario toca la bienvenida antes de 2 segundos
+- **THEN** se muestra el inicio de inmediato
 
 ### Requirement: Pantalla de inicio
 La pantalla de inicio SHALL mostrar «Nueva partida» y, si hay una partida en curso, «Continuar partida», además de acceso a las reglas.
 
 #### Scenario: Continuar desde el inicio
 - **WHEN** hay una partida en curso y el usuario pulsa «Continuar partida»
-- **THEN** se abre la pantalla de juego en el estado guardado
+- **THEN** se abre la planilla en el estado guardado
 
-### Requirement: Pantalla de juego
-La pantalla de juego SHALL mostrar el nombre del jugador activo, la tirada actual sobre 3, cinco dados grandes dibujados con puntos y un botón «Tirar dados». SHALL listar las categorías del jugador activo y distinguir tres estados: válidas para anotar (con los puntos que se obtendrían), libres solo para tachar y ya usadas (con lo anotado).
+### Requirement: Planilla legible
+La planilla SHALL mostrar las filas 1 a 6 con un dado dibujado con esa cara y las jugadas especiales con un icono. Las casillas vacías muestran «+», las tachadas una cruz (no solo color), la Generala servida una corona y las anotadas sus puntos. Con 5 o 6 jugadores, la tabla SHALL poder desplazarse en horizontal.
 
-#### Scenario: Puntos posibles
-- **WHEN** el jugador activo tiene los dados 4, 4, 4, 2 y 6 en la tirada 1
-- **THEN** la categoría 4 se ofrece con «12», la 2 con «2», la 6 con «6», y las categorías 1, 3 y 5 aparecen solo para tachar
-
-#### Scenario: Categoría usada
-- **WHEN** el jugador activo ya registró Full
-- **THEN** Full aparece como usada, con lo anotado, y no se puede elegir
-
-### Requirement: Dados conservados reconocibles
-Un dado conservado SHALL distinguirse por un elemento que no dependa del color, como un candado y un cambio de borde o forma, además del color.
-
-#### Scenario: Dado conservado
-- **WHEN** el jugador conserva un dado
-- **THEN** el dado muestra un icono de candado y un borde distinto al de los dados libres
+#### Scenario: Casilla tachada
+- **WHEN** una casilla está tachada
+- **THEN** muestra una cruz roja
 
 ### Requirement: Accesibilidad
-Cada dado SHALL tener una etiqueta de VoiceOver con su posición, su valor y si está conservado. Los textos SHALL adaptarse al tamaño de letra del sistema y los controles principales SHALL tener al menos 44 puntos de lado.
+Cada casilla SHALL tener una etiqueta de VoiceOver con el jugador, la categoría y lo anotado, usando las descripciones de `scoring`. Los textos SHALL adaptarse al tamaño de letra del sistema y las casillas SHALL tener al menos 44 puntos de alto.
 
-#### Scenario: Etiqueta de un dado
-- **WHEN** VoiceOver enfoca el tercer dado, que muestra un 5 y está conservado
-- **THEN** lee «Dado 3: 5, conservado» y una indicación de que al tocarlo se libera
+#### Scenario: Etiqueta de una casilla
+- **WHEN** VoiceOver enfoca la casilla de la fila 4 de «Ana», que tiene 12
+- **THEN** lee «Ana, Al 4: 3 dados de 4 · 12 puntos» y una indicación de que se puede corregir
 
 #### Scenario: Texto grande
 - **WHEN** el usuario usa un tamaño de texto accesible grande
-- **THEN** los textos crecen y las listas siguen siendo legibles y desplazables
-
-### Requirement: Marcador durante la partida
-Durante la partida, el usuario SHALL poder abrir un marcador con el total de cada jugador y el detalle por categoría, usando las descripciones definidas en `scoring`.
-
-#### Scenario: Consultar el marcador
-- **WHEN** el usuario abre el marcador a mitad de partida
-- **THEN** ve el total de cada jugador y, al consultar a un jugador, cada categoría con su descripción, por ejemplo «3 dados de 4 · 12 puntos», «Tachada · 0 puntos» o «Pendiente»
+- **THEN** las columnas se ensanchan y la tabla sigue siendo legible y desplazable
 
 ### Requirement: Reglas accesibles durante la partida
-El sistema SHALL ofrecer una pantalla breve de reglas desde el inicio y desde la pantalla de juego, sin perder el estado de la partida.
+El sistema SHALL ofrecer una pantalla breve de reglas desde el inicio y desde la planilla, sin perder el estado de la partida.
 
 #### Scenario: Consultar las reglas
-- **WHEN** el jugador abre las reglas en mitad de un turno y las cierra
-- **THEN** vuelve al mismo turno con los mismos dados y tiradas
+- **WHEN** el usuario abre las reglas desde la planilla y las cierra
+- **THEN** vuelve a la misma planilla
 
 ### Requirement: Pantalla final
-Al terminar la partida, el sistema SHALL mostrar el resultado, los ganadores, la clasificación con los puntos y el motivo de la victoria («Generala servida» o «Más puntos»), además de acceso a una nueva partida.
+Al terminar la partida, el sistema SHALL mostrar el resultado, los ganadores, la clasificación con los puntos y el motivo de la victoria («Generala servida» o «Más puntos»), con acceso a una nueva partida y a volver a la planilla para corregirla.
 
 #### Scenario: Resultado con empate
 - **WHEN** la partida termina con empate en el primer puesto
 - **THEN** la pantalla final muestra a todos los ganadores e indica el empate
 
 ### Requirement: Apariencia y animación
-La app SHALL admitir modo claro y oscuro con una paleta breve y SHALL animar brevemente los dados que cambian al tirar, con una duración menor de un segundo. Si está activado «Reducir movimiento», la animación MUST sustituirse por una transición sin movimiento.
+La app SHALL admitir modo claro y oscuro con una paleta breve. Los cambios de puntos SHALL animarse brevemente (menos de un segundo). Si está activado «Reducir movimiento», la bienvenida MUST mostrarse sin giros ni escalados.
 
 #### Scenario: Modo oscuro
 - **WHEN** el sistema está en modo oscuro
 - **THEN** todas las pantallas usan colores legibles en modo oscuro
-
-#### Scenario: Animación de tirada
-- **WHEN** el jugador tira con dos dados conservados
-- **THEN** solo los tres dados libres se animan y la animación termina en menos de un segundo

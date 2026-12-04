@@ -1,6 +1,6 @@
 # Generala
 
-App nativa para iPhone, en español, para jugar a la Generala con entre 2 y 6 jugadores en el mismo dispositivo. Funciona sin conexión y sin cuentas ni servidores. Está hecha con Swift y SwiftUI, sin dependencias de terceros.
+App nativa para iPhone, en español, que hace de planilla para jugar a la Generala con dados de verdad, de 2 a 6 jugadores. Al abrirla saluda con «AGUANTE ARGENTINA!!!». La partida se anota en una tabla con una columna por jugador y una fila por categoría; cada casilla abre un desplegable con sus valores posibles (cuántos dados salieron de ese número, jugada armada o servida, o tachar). Funciona sin conexión y sin cuentas ni servidores. Está hecha con Swift y SwiftUI, sin dependencias de terceros.
 
 ## Requisitos
 
@@ -26,24 +26,18 @@ xcodebuild -project Generala.xcodeproj -scheme Generala \
 
 Las reglas, la puntuación y la persistencia están en el paquete local `GeneralaKit`, que se prueba con XCTest.
 
-- **En Xcode:** con el esquema **Generala**, pulsa **Test** (⌘U). Ejecuta `GeneralaKitTests`.
+- **En Xcode:** abre la carpeta `GeneralaKit` (o `Package.swift`) y pulsa **Test** (⌘U).
 - **Desde la terminal en macOS:**
   ```sh
-  xcodebuild -project Generala.xcodeproj -scheme Generala \
-    -destination 'platform=iOS Simulator,name=iPhone 16' test
-  # o, sin simulador:
   cd GeneralaKit && swift test
   ```
 - **En Linux:** con un toolchain de Swift 5.9 o posterior, ejecuta `cd GeneralaKit && swift test`. El paquete solo usa `Foundation`.
 
-Las pruebas cubren el conteo y el cálculo de puntos de las 11 categorías, las categorías usadas, el tachado, la conservación de dados, el límite de tres tiradas, los bonos por primera tirada, la Generala servida, la Doble Generala, el empate, la clasificación y la restauración de una partida guardada a mitad de turno, incluidos los archivos dañados.
+Las pruebas cubren los valores de cada casilla (1 a 5 dados, armada o servida), el tachado, la corrección y el borrado, la Generala servida, la Doble Generala, el empate, la clasificación y la restauración de una partida guardada, incluidos los archivos dañados o de otra versión.
 
-### Dados deterministas en el simulador
+### Empezar sin partida guardada
 
-Los dados se inyectan mediante el protocolo `DiceRoller`. En las compilaciones Debug, el esquema incluye dos variables de entorno desactivadas. Puedes activarlas en *Edit Scheme › Run › Arguments*:
-
-- `GENERALA_DADOS=4,4,4,2,6,1,3`: los dados salen siempre en ese orden y la secuencia se repite al acabarse.
-- `GENERALA_BORRAR_PARTIDA=1`: borra la partida guardada al arrancar.
+En las compilaciones Debug, el esquema incluye la variable de entorno `GENERALA_BORRAR_PARTIDA=1`, desactivada. Si la activas en *Edit Scheme › Run › Arguments*, la app borra la partida guardada al arrancar.
 
 ## Compilar y probar sin Mac (GitHub Actions + Appetize.io)
 
@@ -60,22 +54,21 @@ Para jugar desde el navegador, descarga ese artefacto y descomprímelo una vez: 
 Generala.xcodeproj/          Proyecto y esquema compartido «Generala»
 Generala/                    App SwiftUI (vistas finas)
   GeneralaApp.swift
-  GameController.swift       Estado observable; guarda tras cada acción
-  Views/                     Inicio, alta, juego, dados, marcador, reglas y pantalla final
+  GameController.swift       Estado observable; guarda tras cada cambio de casilla
+  Views/                     Bienvenida, inicio, alta, planilla, reglas y pantalla final
   Assets.xcassets            Icono y color de acento (modo claro y oscuro)
 GeneralaKit/                 Paquete Swift con la lógica, sin dependencias de UI
   Sources/GeneralaKit/
     ScoreCategory.swift      Las 11 categorías
     ScoreSheet.swift         Planilla y descripciones («3 dados de 4 · 12 puntos»)
-    Scoring.swift            Cálculo de puntos
-    Game.swift               Turnos, tiradas, fin de partida y clasificación
-    DiceRoller.swift         Dados aleatorios o guionizados
+    Scoring.swift            Valores válidos de cada casilla y textos
+    Game.swift               Planilla, correcciones, fin de partida y clasificación
     GameRepository.swift     Guardado JSON local y validación al restaurar
   Tests/GeneralaKitTests/
 openspec/                    Especificación (OpenSpec): propuesta, diseño, specs y tareas
 ```
 
-La partida se guarda en `Application Support/Generala/partida.json` tras cada tirada, cada cambio en los dados conservados y cada registro. Al reabrir la app, «Continuar partida» restaura a los jugadores, las puntuaciones, el turno, los dados, los dados conservados y el número de tiradas.
+La partida se guarda en `Application Support/Generala/partida.json` tras cada anotación, corrección o borrado. Al reabrir la app, «Continuar partida» restaura la tabla completa.
 
 ## Especificación
 
@@ -85,12 +78,8 @@ El cambio de OpenSpec `generala-ios` está en `openspec/changes/generala-ios/`. 
 openspec validate generala-ios --strict
 ```
 
-Queda pendiente la tarea 6.3: compilar y verificar la interfaz en Xcode. Cuando esté hecha, archiva el cambio con `openspec archive generala-ios`, que pasa las especificaciones a `openspec/specs/`.
+Queda pendiente la tarea 6.3: compilar en GitHub Actions y revisar la interfaz en Appetize.io. Cuando esté hecha, archiva el cambio con `openspec archive generala-ios`, que pasa las especificaciones a `openspec/specs/`.
 
-## Verificación pendiente con Xcode
+## Verificación pendiente
 
-El proyecto se creó desde Linux (WSL), sin acceso a macOS. Allí se comprobaron la compilación y las pruebas de `GeneralaKit` con Swift 6.0.3, la comprobación de tipos de `GameController.swift` y la sintaxis del proyecto de Xcode y del esquema. En un Mac falta:
-
-1. Abrir el proyecto y compilar la app para el simulador (`xcodebuild … build`). Las vistas SwiftUI no se han compilado todavía.
-2. Ejecutar ⌘U para correr las pruebas desde el esquema compartido.
-3. Revisar a mano en el simulador: modo claro y oscuro, tamaños de texto accesibles, VoiceOver en los dados y en las categorías, «Reducir movimiento», y cerrar y reabrir la app a mitad de turno.
+El proyecto se escribe desde Linux (WSL), sin macOS. Las pruebas de `GeneralaKit` se ejecutan con Swift 6.0.3 y la comprobación de tipos de `GameController.swift` contra el paquete; las vistas SwiftUI se compilan en GitHub Actions. Falta revisar a mano en Appetize.io o en un simulador: la bienvenida, los desplegables de cada casilla, corregir y borrar, el final de partida (por puntos, empate y Generala servida), el modo claro y oscuro, los tamaños de texto accesibles y VoiceOver.

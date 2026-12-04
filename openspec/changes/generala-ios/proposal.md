@@ -2,37 +2,37 @@
 
 ## Why
 
-Queremos jugar a la Generala en un solo iPhone, entre 2 y 6 personas, sin conexión y sin dados físicos ni planilla de papel. La app debe aplicar las reglas y los puntos de forma fiable, de modo que nadie tenga que calcularlos ni recordar qué categorías ha usado cada jugador.
+Queremos jugar a la Generala con dados de verdad, entre 2 y 6 personas, y usar el iPhone como planilla en lugar de papel. La app debe saber qué valores admite cada casilla, sumar los puntos y decidir quién gana, sin conexión.
 
 ## What Changes
 
 - Nueva app nativa para iPhone llamada «Generala», en español, hecha con Swift y SwiftUI y sin dependencias externas.
-- Alta rápida de 2 a 6 jugadores locales que juegan en el orden introducido.
-- Turnos de hasta tres tiradas de cinco dados, con dados que se conservan o liberan tocándolos.
-- Cálculo automático de puntos para las 11 categorías: del 1 al 6, Escalera, Full, Póker, Generala y Doble Generala. Incluye los bonos por primera tirada y la victoria inmediata por Generala servida.
-- Tachado de categorías con confirmación, marcador consultable durante la partida y detalle por categoría.
-- Pantalla final con clasificación, empates y el motivo de la victoria.
-- Guardado local automático tras cada cambio relevante y restauración completa de la partida, incluso a mitad de turno.
+- Pantalla de bienvenida con «AGUANTE ARGENTINA!!!».
+- Alta rápida de 2 a 6 jugadores locales; por defecto, «Anita que hasés» y «Meme la combativa».
+- Planilla en forma de tabla: una columna por jugador y una fila por categoría (1 a 6, Escalera, Full, Póker, Generala y Doble Generala). Cada casilla abre un desplegable con sus valores posibles: cuántos dados salieron de ese número, jugada armada o servida, o tachar.
+- Anotación libre en cualquier orden, con corrección y borrado.
+- Fin de partida por Generala servida o por planilla completa, con clasificación y empates.
+- Guardado local automático tras cada cambio y restauración de la partida.
 - Pantalla breve de reglas, modo claro y oscuro, texto adaptable y etiquetas de VoiceOver.
-- Proyecto de Xcode con esquema compartido, un paquete Swift local con las reglas y su batería de pruebas, y un README.
+- Proyecto de Xcode con esquema compartido, un paquete Swift local con las reglas y sus pruebas, un workflow de GitHub Actions y un README.
 
-Fuera de alcance: cuentas, multijugador en línea, servidores, dados físicos como marcador y la versión para iPad o Mac.
+Fuera de alcance: dados virtuales, cuentas, multijugador en línea, servidores y la versión para iPad o Mac.
 
 ## Capabilities
 
 ### New Capabilities
-- `game-setup`: alta de jugadores, orden de juego y creación o sustitución de una partida.
-- `turn-flow`: tiradas, conservación de dados, límite de tiradas, anotación y tachado, y avance de turno.
-- `scoring`: cálculo de puntos de cada categoría, bonos de primera tirada, Generala y Doble Generala.
-- `game-end`: fin de partida por Generala servida o por categorías completas, clasificación y empates.
+- `game-setup`: alta de jugadores, orden de las columnas y creación o sustitución de una partida.
+- `score-table`: tabla de la partida, desplegables de cada casilla, anotación libre y corrección.
+- `scoring`: valores válidos de cada categoría, Generala y Doble Generala, y descripciones.
+- `game-end`: fin de partida por Generala servida o por planilla completa, clasificación y empates.
 - `game-persistence`: guardado automático y restauración de la partida en curso.
-- `game-interface`: pantallas de inicio, juego, marcador, reglas y final, con requisitos de accesibilidad y apariencia.
+- `game-interface`: bienvenida, inicio, planilla, reglas y final, con requisitos de accesibilidad y apariencia.
 
 ### Modified Capabilities
 <!-- Ninguna: el proyecto parte de cero. -->
 
 ## Impact
 
-- Código nuevo: `Generala.xcodeproj`, el objetivo de app `Generala/` (SwiftUI) y el paquete local `GeneralaKit/` (reglas, puntuación, persistencia y pruebas).
+- Código nuevo: `Generala.xcodeproj`, el objetivo de app `Generala/` (SwiftUI), el paquete local `GeneralaKit/` (reglas, puntuación, persistencia y pruebas) y `.github/workflows/ios.yml`.
 - Requisitos: iOS 17 o posterior y Xcode 16 o posterior. No hay dependencias de terceros.
 - Datos: un archivo JSON en el directorio de soporte de la app. No hay red.

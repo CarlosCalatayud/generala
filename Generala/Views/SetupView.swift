@@ -7,10 +7,10 @@ struct PlayerDraft: Identifiable, Hashable {
     var name: String
 }
 
-/// Alta rápida: dos jugadores con nombre por defecto, editables, reordenables y de 2 a 6.
+/// Alta rápida: «Anita que hasés» y «Meme la combativa» por defecto, editables, reordenables y de 2 a 6.
 struct SetupView: View {
     @Environment(GameController.self) private var controller
-    @State private var drafts = [PlayerDraft(name: "Jugador 1"), PlayerDraft(name: "Jugador 2")]
+    @State private var drafts = [PlayerDraft(name: "Anita que hasés"), PlayerDraft(name: "Meme la combativa")]
     @FocusState private var focusedID: PlayerDraft.ID?
 
     private var validationError: GameError? {
@@ -53,7 +53,7 @@ struct SetupView: View {
             } header: {
                 Text("Jugadores (\(drafts.count) de \(Game.playerRange.upperBound))")
             } footer: {
-                Text("Juegan en este orden. Arrastra ≡ para reordenar y toca − para quitar.")
+                Text("Cada jugador es una columna de la planilla, en este orden. Arrastra ≡ para reordenar y toca − para quitar.")
             }
 
             if let validationError {

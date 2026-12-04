@@ -17,9 +17,9 @@ public struct Player: Codable, Equatable, Hashable, Identifiable, Sendable {
 
 /// Cómo terminó la partida.
 public enum GameOutcome: Codable, Equatable, Hashable, Sendable {
-    /// Cinco iguales en la primera tirada: gana el jugador con ese índice.
+    /// Alguien anotó Generala servida: gana el jugador con ese índice.
     case generalaServida(winner: Int)
-    /// Todos completaron sus 11 categorías; ganan los de mayor total (puede haber empate).
+    /// Todas las casillas están anotadas; ganan los de mayor total (puede haber empate).
     case completed(winners: [Int])
 
     public var winners: [Int] {
@@ -35,13 +35,11 @@ public enum GameError: Error, Equatable, Sendable {
     case invalidPlayerCount
     case emptyName(index: Int)
     case duplicateName(index: Int)
+    case invalidPlayer
     case gameOver
-    case noRollsLeft
-    case allDiceHeld
-    case notRolledYet
-    case invalidDieIndex
-    case categoryClosed
     case invalidPlay
+    case doubleGeneralaLocked
+    case generalaInUse
 
     /// Mensaje en español para la interfaz.
     public var message: String {
@@ -49,18 +47,16 @@ public enum GameError: Error, Equatable, Sendable {
         case .invalidPlayerCount: return "La partida necesita entre 2 y 6 jugadores."
         case let .emptyName(index): return "Falta el nombre del jugador \(index + 1)."
         case let .duplicateName(index): return "El nombre del jugador \(index + 1) está repetido. Los nombres deben ser distintos."
-        case .gameOver: return "La partida ya terminó."
-        case .noRollsLeft: return "Ya hiciste las tres tiradas. Elige una categoría."
-        case .allDiceHeld: return "Libera al menos un dado para volver a tirar."
-        case .notRolledYet: return "Primero tira los dados."
-        case .invalidDieIndex: return "Ese dado no existe."
-        case .categoryClosed: return "Esa categoría ya está cerrada."
-        case .invalidPlay: return "Los dados no forman esa jugada. Solo puedes tacharla."
+        case .invalidPlayer: return "Ese jugador no existe."
+        case .gameOver: return "La partida ya terminó. Solo se pueden corregir las casillas ya anotadas."
+        case .invalidPlay: return "Ese valor no es válido para esta casilla."
+        case .doubleGeneralaLocked: return "La Doble Generala solo se puede anotar después de anotar 50 en Generala."
+        case .generalaInUse: return "Este jugador tiene anotada la Doble Generala. Bórrala antes de cambiar la Generala."
         }
     }
 }
 
-/// Clasificación de un jugador al final (o en cualquier momento).
+/// Clasificación de un jugador.
 public struct Standing: Equatable, Hashable, Sendable {
     public let playerIndex: Int
     public let name: String
@@ -68,51 +64,24 @@ public struct Standing: Equatable, Hashable, Sendable {
     public let isWinner: Bool
 }
 
-/// Estado completo de una partida de Generala. Es un tipo valor `Codable`:
-/// guardarlo y restaurarlo reproduce exactamente la partida, incluso a mitad de turno.
+/// Planilla compartida de una partida de Generala jugada con dados reales.
+/// Cualquier casilla se puede anotar, cambiar o borrar en cualquier orden.
+/// Es un tipo valor `Codable`: guardarlo y restaurarlo reproduce exactamente la partida.
 public struct Game: Codable, Equatable, Hashable, Sendable {
-    public static let schemaVersion = 1
+    public static let schemaVersion = 2
     public static let playerRange = 2...6
-    public static let diceCount = 5
-    public static let maxRolls = 3
 
     public private(set) var version: Int
     public private(set) var players: [Player]
-    public private(set) var currentPlayerIndex: Int
-    /// Valores de los cinco dados (1…6). Antes de la primera tirada no tienen significado.
-    public private(set) var dice: [Int]
-    /// Qué dados están conservados.
-    public private(set) var held: [Bool]
-    /// Tiradas hechas en el turno actual (0…3).
-    public private(set) var rollsUsed: Int
-    /// Número de turno global, empezando en 1.
-    public private(set) var turnNumber: Int
-    public private(set) var outcome: GameOutcome?
-    /// Último registro hecho, para mostrarlo al siguiente jugador.
-    public private(set) var lastEvent: TurnEvent?
-
-    /// Resumen del último registro de categoría.
-    public struct TurnEvent: Codable, Equatable, Hashable, Sendable {
-        public let playerIndex: Int
-        public let category: ScoreCategory
-        public let entry: ScoreEntry
-    }
 
     // MARK: - Creación
 
-    /// Crea una partida con los nombres en el orden de juego.
+    /// Crea una partida con los nombres en el orden de las columnas.
     public init(playerNames: [String]) throws {
         let names = playerNames.map(Game.cleanName)
         if let error = Game.validate(names: names) { throw error }
         version = Game.schemaVersion
         players = names.map { Player(name: $0) }
-        currentPlayerIndex = 0
-        dice = Array(repeating: 1, count: Game.diceCount)
-        held = Array(repeating: false, count: Game.diceCount)
-        rollsUsed = 0
-        turnNumber = 1
-        outcome = nil
-        lastEvent = nil
     }
 
     public static func cleanName(_ name: String) -> String {
@@ -135,38 +104,21 @@ public struct Game: Codable, Equatable, Hashable, Sendable {
 
     // MARK: - Consultas
 
-    public var currentPlayer: Player { players[currentPlayerIndex] }
+    /// Casillas de toda la tabla (jugadores × 11).
+    public var totalCells: Int { players.count * ScoreCategory.allCases.count }
+    public var filledCells: Int { players.reduce(0) { $0 + $1.sheet.filledCount } }
+
+    /// Resultado, calculado a partir de la planilla: Generala servida o todas las casillas anotadas.
+    public var outcome: GameOutcome? {
+        if let winner = players.firstIndex(where: { $0.sheet.hasGeneralaServida }) {
+            return .generalaServida(winner: winner)
+        }
+        guard players.allSatisfy({ $0.sheet.isComplete }) else { return nil }
+        let best = players.map(\.total).max() ?? 0
+        return .completed(winners: players.indices.filter { players[$0].total == best })
+    }
+
     public var isOver: Bool { outcome != nil }
-    public var hasRolled: Bool { rollsUsed > 0 }
-    public var rollsLeft: Int { Game.maxRolls - rollsUsed }
-    public var allHeld: Bool { held.allSatisfy { $0 } }
-
-    public var canRoll: Bool {
-        !isOver && rollsUsed < Game.maxRolls && !(hasRolled && allHeld)
-    }
-
-    public var canToggleHold: Bool {
-        !isOver && hasRolled && rollsUsed < Game.maxRolls
-    }
-
-    /// Se puede anotar o tachar tras cualquiera de las tres tiradas.
-    public var canRecord: Bool { !isOver && hasRolled }
-
-    /// Ronda del jugador activo (1…11): cuántas categorías ha registrado más uno.
-    public var currentRound: Int {
-        min(currentPlayer.sheet.filledCount + 1, ScoreCategory.allCases.count)
-    }
-
-    /// Categorías válidas para anotar con la tirada actual y sus puntos.
-    public var scoreOptions: [ScoreCategory: ScoreEntry] {
-        guard canRecord else { return [:] }
-        return Scoring.options(dice: dice, rollNumber: rollsUsed, sheet: currentPlayer.sheet)
-    }
-
-    public func option(for category: ScoreCategory) -> ScoreEntry? {
-        guard canRecord else { return nil }
-        return Scoring.evaluate(category, dice: dice, rollNumber: rollsUsed, sheet: currentPlayer.sheet)
-    }
 
     /// Ganadores, si la partida terminó.
     public var winners: [Int] { outcome?.winners ?? [] }
@@ -176,10 +128,11 @@ public struct Game: Codable, Equatable, Hashable, Sendable {
         return false
     }
 
-    /// Jugadores ordenados por puntos (desc.), manteniendo el orden de juego en los empates.
+    /// Jugadores ordenados por puntos (desc.), manteniendo el orden de las columnas en los empates.
     /// Con Generala servida, el ganador va primero aunque tenga menos puntos.
     public var standings: [Standing] {
-        let winnerSet = Set(winners)
+        let outcome = self.outcome
+        let winnerSet = Set(outcome?.winners ?? [])
         let entries = players.enumerated().map { index, player in
             Standing(playerIndex: index, name: player.name, total: player.total, isWinner: winnerSet.contains(index))
         }
@@ -192,81 +145,42 @@ public struct Game: Codable, Equatable, Hashable, Sendable {
         }
     }
 
+    /// Opciones del desplegable de una casilla (sin «Tachar»).
+    public func options(for category: ScoreCategory, player index: Int) -> [ScoreEntry] {
+        guard players.indices.contains(index) else { return [] }
+        return Scoring.options(for: category, sheet: players[index].sheet)
+    }
+
+    /// Si la casilla admite cambios: siempre mientras la partida sigue; al terminar, solo
+    /// las casillas ya anotadas (para corregir errores).
+    public func canEdit(_ category: ScoreCategory, player index: Int) -> Bool {
+        guard players.indices.contains(index) else { return false }
+        return !isOver || players[index].sheet[category] != nil
+    }
+
     // MARK: - Acciones
 
-    /// Tira los dados no conservados. Devuelve los índices que cambiaron de valor o se volvieron a tirar.
-    @discardableResult
-    public mutating func roll(using roller: DiceRoller) throws -> [Int] {
-        guard !isOver else { throw GameError.gameOver }
-        guard rollsUsed < Game.maxRolls else { throw GameError.noRollsLeft }
-        if hasRolled && allHeld { throw GameError.allDiceHeld }
+    /// Anota, cambia o borra (`nil`) la casilla `category` del jugador `index`.
+    public mutating func set(_ entry: ScoreEntry?, for category: ScoreCategory, player index: Int) throws {
+        guard players.indices.contains(index) else { throw GameError.invalidPlayer }
+        guard canEdit(category, player: index) else { throw GameError.gameOver }
+        let sheet = players[index].sheet
 
-        var rolled: [Int] = []
-        for index in dice.indices where !held[index] {
-            dice[index] = roller.nextValue()
-            rolled.append(index)
+        if let entry, !Scoring.isValid(entry, for: category, sheet: sheet) {
+            if category == .doubleGenerala, !Scoring.hasScoredGenerala(sheet) {
+                throw GameError.doubleGeneralaLocked
+            }
+            throw GameError.invalidPlay
         }
-        rollsUsed += 1
-
-        if Scoring.isGeneralaServida(dice: dice, rollNumber: rollsUsed) {
-            outcome = .generalaServida(winner: currentPlayerIndex)
+        if entry == .servida, players.indices.contains(where: { $0 != index && players[$0].sheet.hasGeneralaServida }) {
+            throw GameError.gameOver
         }
-        return rolled
-    }
-
-    /// Conserva o libera un dado entre tiradas.
-    public mutating func toggleHold(at index: Int) throws {
-        guard !isOver else { throw GameError.gameOver }
-        guard dice.indices.contains(index) else { throw GameError.invalidDieIndex }
-        guard hasRolled else { throw GameError.notRolledYet }
-        guard rollsUsed < Game.maxRolls else { throw GameError.noRollsLeft }
-        held[index].toggle()
-    }
-
-    /// Anota la tirada actual en una categoría libre con jugada válida.
-    public mutating func score(_ category: ScoreCategory) throws {
-        try checkCanRecord(category)
-        guard let entry = option(for: category) else { throw GameError.invalidPlay }
-        record(entry, in: category)
-    }
-
-    /// Tacha una categoría libre (0 puntos), aunque tenga jugada válida.
-    public mutating func scratch(_ category: ScoreCategory) throws {
-        try checkCanRecord(category)
-        record(.scratched, in: category)
-    }
-
-    private func checkCanRecord(_ category: ScoreCategory) throws {
-        guard !isOver else { throw GameError.gameOver }
-        guard hasRolled else { throw GameError.notRolledYet }
-        guard currentPlayer.sheet.isOpen(category) else { throw GameError.categoryClosed }
-    }
-
-    private mutating func record(_ entry: ScoreEntry, in category: ScoreCategory) {
-        players[currentPlayerIndex].sheet.record(entry, in: category)
-        lastEvent = TurnEvent(playerIndex: currentPlayerIndex, category: category, entry: entry)
-        advanceTurn()
-    }
-
-    private mutating func advanceTurn() {
-        if players.allSatisfy({ $0.sheet.isComplete }) {
-            let best = players.map(\.total).max() ?? 0
-            outcome = .completed(winners: players.indices.filter { players[$0].total == best })
-            return
+        if category == .generala,
+           entry != .scored(points: Scoring.generalaPoints, diceCount: nil),
+           sheet[.doubleGenerala].map({ $0 != .scratched }) == true {
+            throw GameError.generalaInUse
         }
-        var next = currentPlayerIndex
-        repeat {
-            next = (next + 1) % players.count
-        } while players[next].sheet.isComplete
-        currentPlayerIndex = next
-        turnNumber += 1
-        startTurn()
-    }
-
-    private mutating func startTurn() {
-        dice = Array(repeating: 1, count: Game.diceCount)
-        held = Array(repeating: false, count: Game.diceCount)
-        rollsUsed = 0
+        players[index].sheet.set(entry, in: category)
     }
 
     // MARK: - Validación al restaurar
@@ -275,31 +189,14 @@ public struct Game: Codable, Equatable, Hashable, Sendable {
     public var isConsistent: Bool {
         guard version == Game.schemaVersion,
               Game.playerRange.contains(players.count),
-              players.indices.contains(currentPlayerIndex),
-              dice.count == Game.diceCount,
-              held.count == Game.diceCount,
-              dice.allSatisfy({ (1...6).contains($0) }),
-              (0...Game.maxRolls).contains(rollsUsed),
-              turnNumber >= 1,
-              Game.validate(names: players.map(\.name)) == nil
+              Game.validate(names: players.map(\.name)) == nil,
+              players.filter({ $0.sheet.hasGeneralaServida }).count <= 1
         else { return false }
-
-        if rollsUsed == 0 && held.contains(true) { return false }
 
         for player in players {
             for (category, entry) in player.sheet.entries {
-                guard case let .scored(points, diceCount) = entry else { continue }
-                if points < 0 { return false }
-                if let face = category.face {
-                    guard let diceCount, (1...5).contains(diceCount), points == diceCount * face else { return false }
-                }
+                guard Scoring.isValid(entry, for: category, sheet: player.sheet) else { return false }
             }
-        }
-
-        if let outcome {
-            guard !outcome.winners.isEmpty, outcome.winners.allSatisfy(players.indices.contains) else { return false }
-        } else if currentPlayer.sheet.isComplete {
-            return false
         }
         return true
     }
