@@ -1,0 +1,36 @@
+name: iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    name: Pruebas y compilación para el simulador
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión de Xcode
+        run: xcodebuild -version
+
+      - name: Pruebas en el simulador
+        run: |
+          xcodebuild test -project Generala.xcodeproj -scheme Generala \
+            -destination 'platform=iOS Simulator,name=iPhone 16'
+
+      - name: Compilar la app para el simulador
+        run: |
+          xcodebuild build -project Generala.xcodeproj -scheme Generala \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/Generala-simulador.zip" Generala.app
+
+      - name: Publicar la app para Appetize.io
+        uses: actions/upload-artifact@v4
+        with:
+          name: Generala-simulador
+          path: Generala-simulador.zip
