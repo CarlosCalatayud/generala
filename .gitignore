@@ -12,3 +12,11 @@ DerivedData/
 .build/
 .swiftpm/
 Package.resolved
+
+# Firma (nunca subir)
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.csr
+*.key

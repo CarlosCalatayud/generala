@@ -60,6 +60,22 @@ El workflow también publica el artefacto **Generala-iphone**, que contiene `Gen
 
 Con un Apple ID gratuito, la firma caduca a los 7 días: vuelve a pasar el `.ipa` por Sideloadly para renovarla (la partida guardada se conserva). Con una cuenta de Apple Developer de pago dura un año, y se podría distribuir con TestFlight.
 
+## Distribuir con TestFlight
+
+El workflow `.github/workflows/testflight.yml` (se lanza a mano en **Actions › TestFlight › Run workflow**) compila la app en Release, la firma y la sube a App Store Connect. Necesita una cuenta de Apple Developer de pago y siete secretos en *GitHub › Settings › Secrets and variables › Actions*:
+
+| Secreto | Contenido |
+|---|---|
+| `BUILD_CERTIFICATE_BASE64` | Certificado «Apple Distribution» (.p12) en base64 |
+| `P12_PASSWORD` | Contraseña del .p12 |
+| `BUILD_PROVISION_PROFILE_BASE64` | Perfil «App Store Connect» (.mobileprovision) en base64 |
+| `KEYCHAIN_PASSWORD` | Cualquier contraseña inventada (llavero temporal de CI) |
+| `APPSTORE_KEY_ID` | ID de la clave de la API de App Store Connect |
+| `APPSTORE_ISSUER_ID` | Issuer ID de la API de App Store Connect |
+| `APPSTORE_API_PRIVATE_KEY` | Contenido completo del archivo `AuthKey_XXXX.p8` |
+
+El equipo, el identificador de la app y el perfil se leen del propio perfil; `ci/configurar_firma.py` los aplica solo en CI, así que el proyecto del repositorio sigue con firma automática. El número de compilación es 100 + el número de ejecución del workflow. `ci/certificado.sh` crea la solicitud y el .p12 desde Linux/WSL, sin Mac, y los guarda en `~/generala-firma` (fuera del repositorio).
+
 ## Estructura
 
 ```
