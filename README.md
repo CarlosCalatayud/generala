@@ -48,6 +48,18 @@ El workflow `.github/workflows/ios.yml` se ejecuta en un Mac de GitHub (`macos-1
 
 Para jugar desde el navegador, descarga ese artefacto y descomprímelo una vez: dentro aparece `Generala-appetize.zip`. Sube ese archivo, sin descomprimirlo, a [appetize.io](https://appetize.io) eligiendo la plataforma iOS.
 
+## Instalar en un iPhone desde Windows (Sideloadly)
+
+El workflow también publica el artefacto **Generala-iphone**, que contiene `Generala.ipa`: la app compilada para iPhone, sin firmar. Para instalarla, Sideloadly la firma con tu Apple ID gratuito:
+
+1. Instala **iTunes** (versión web de apple.com, no la de Microsoft Store) y **Sideloadly** (sideloadly.io).
+2. Conecta el iPhone por cable y acepta «Confiar en este ordenador».
+3. Abre Sideloadly, arrastra `Generala.ipa`, escribe tu Apple ID y pulsa **Start**.
+4. En el iPhone: *Ajustes › General › VPN y gestión de dispositivos* › tu Apple ID › **Confiar**.
+5. En iOS 16 o posterior, activa *Ajustes › Privacidad y seguridad › Modo de desarrollador* y reinicia.
+
+Con un Apple ID gratuito, la firma caduca a los 7 días: vuelve a pasar el `.ipa` por Sideloadly para renovarla (la partida guardada se conserva). Con una cuenta de Apple Developer de pago dura un año, y se podría distribuir con TestFlight.
+
 ## Estructura
 
 ```

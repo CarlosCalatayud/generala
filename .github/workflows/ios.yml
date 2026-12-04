@@ -30,6 +30,23 @@ jobs:
           name: Generala-simulador
           path: Generala-appetize.zip
 
+      - name: Compilar el .ipa para iPhone (sin firmar)
+        run: |
+          xcodebuild build -project Generala.xcodeproj -scheme Generala \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          mkdir -p ipa/Payload
+          cp -R build-device/Build/Products/Release-iphoneos/Generala.app ipa/Payload/
+          cd ipa && zip -qry "$GITHUB_WORKSPACE/Generala.ipa" Payload
+
+      - name: Publicar el .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Generala-iphone
+          path: Generala.ipa
+
       - name: Pruebas de GeneralaKit
         working-directory: GeneralaKit
         run: swift test

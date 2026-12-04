@@ -78,15 +78,8 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                DieView(value: 5)
-                    .frame(width: 56)
-                    .rotationEffect(.degrees(-8))
-                DieView(value: 6)
-                    .frame(width: 56)
-                    .rotationEffect(.degrees(6))
-            }
-            .accessibilityHidden(true)
+            ArgentinaFlag()
+                .frame(width: 150)
 
             Text("Generala")
                 .font(.largeTitle.weight(.heavy))
