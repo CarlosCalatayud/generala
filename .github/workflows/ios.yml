@@ -22,13 +22,13 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
           cd build/Build/Products/Debug-iphonesimulator
-          zip -r "$GITHUB_WORKSPACE/Generala-simulador.zip" Generala.app
+          zip -r "$GITHUB_WORKSPACE/Generala-appetize.zip" Generala.app
 
       - name: Publicar la app para Appetize.io
         uses: actions/upload-artifact@v4
         with:
           name: Generala-simulador
-          path: Generala-simulador.zip
+          path: Generala-appetize.zip
 
       - name: Pruebas de GeneralaKit
         working-directory: GeneralaKit

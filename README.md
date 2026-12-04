@@ -52,7 +52,7 @@ El workflow `.github/workflows/ios.yml` se ejecuta en un Mac de GitHub (`macos-1
 1. Compila la app para el simulador, sin firma, y la publica como artefacto **Generala-simulador**.
 2. Ejecuta las pruebas de `GeneralaKit` con `swift test`.
 
-Para jugar desde el navegador, descarga ese artefacto y descomprime solo el `.zip` exterior. Después súbelo a [appetize.io](https://appetize.io) eligiendo la plataforma iOS.
+Para jugar desde el navegador, descarga ese artefacto y descomprímelo una vez: dentro aparece `Generala-appetize.zip`. Sube ese archivo, sin descomprimirlo, a [appetize.io](https://appetize.io) eligiendo la plataforma iOS.
 
 ## Estructura
 
