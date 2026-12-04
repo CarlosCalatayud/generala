@@ -15,11 +15,6 @@ jobs:
       - name: Versión de Xcode
         run: xcodebuild -version
 
-      - name: Pruebas en el simulador
-        run: |
-          xcodebuild test -project Generala.xcodeproj -scheme Generala \
-            -destination 'platform=iOS Simulator,name=iPhone 16'
-
       - name: Compilar la app para el simulador
         run: |
           xcodebuild build -project Generala.xcodeproj -scheme Generala \
@@ -34,3 +29,7 @@ jobs:
         with:
           name: Generala-simulador
           path: Generala-simulador.zip
+
+      - name: Pruebas de GeneralaKit
+        working-directory: GeneralaKit
+        run: swift test

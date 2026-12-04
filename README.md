@@ -49,8 +49,8 @@ Los dados se inyectan mediante el protocolo `DiceRoller`. En las compilaciones D
 
 El workflow `.github/workflows/ios.yml` se ejecuta en un Mac de GitHub (`macos-15`, Xcode 16) con cada `push`. También se puede lanzar a mano desde la pestaña **Actions**. El workflow:
 
-1. Ejecuta las pruebas del esquema **Generala** en el simulador de iPhone 16.
-2. Compila la app para el simulador, sin firma, y la publica como artefacto **Generala-simulador**.
+1. Compila la app para el simulador, sin firma, y la publica como artefacto **Generala-simulador**.
+2. Ejecuta las pruebas de `GeneralaKit` con `swift test`.
 
 Para jugar desde el navegador, descarga ese artefacto y descomprime solo el `.zip` exterior. Después súbelo a [appetize.io](https://appetize.io) eligiendo la plataforma iOS.
 
