@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Generala</title>
+  <meta name="description" content="Anotador de Generala para jugar con dados de verdad, de 2 a 6 jugadores, sin conexión.">
+  <meta name="theme-color" content="#74acdf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Generala">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+
+  <div id="splash" class="splash" role="button" tabindex="0" aria-label="¡Aguante Argentina! Toca para continuar">
+    <div class="band"></div>
+    <div class="band white">
+      <div class="splash-content">
+        <svg class="sun" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+        <h1>AGUANTE<br>ARGENTINA!!!</h1>
+      </div>
+    </div>
+    <div class="band"></div>
+  </div>
+
+  <dialog id="rules" aria-labelledby="rules-title">
+    <div class="dialog-head">
+      <h2 id="rules-title">Reglas</h2>
+      <button class="text-button" data-close>Cerrar</button>
+    </div>
+    <div class="dialog-body">
+      <p class="muted">De 2 a 6 jugadores juegan por turnos, en el orden de las columnas de la planilla.</p>
+      <h3>Cómo se usa</h3>
+      <p>Se juega con cinco dados de verdad. Cada jugador tiene hasta tres tiradas por turno y, al terminar, anota el resultado en una casilla libre de su columna (o la tacha con 0 puntos). Toca la casilla y elige el valor. Si te equivocas, tócala otra vez para cambiarla o borrarla.</p>
+      <h3>Del 1 al 6</h3>
+      <p>Elige cuántos dados de esa cara salieron. Con 4, 4, 4, 2 y 6, en la fila del 4 eliges «3 dados» y se anotan 12 puntos.</p>
+      <h3>Escalera</h3>
+      <p>1-2-3-4-5 o 2-3-4-5-6, en cualquier orden. Armada vale 20 puntos; servida (en la primera tirada), 25.</p>
+      <h3>Full</h3>
+      <p>Tres dados iguales y otros dos iguales entre sí. Armado vale 30 puntos; servido, 35.</p>
+      <h3>Póker</h3>
+      <p>Cuatro dados iguales y un quinto distinto. Armado vale 40 puntos; servido, 45.</p>
+      <h3>Generala</h3>
+      <p>Cinco dados iguales en la segunda o tercera tirada: 50 puntos.</p>
+      <h3>Generala servida</h3>
+      <p>Cinco iguales en la primera tirada del turno: quien la saca gana la partida al instante, sin importar los puntos. Se anota en la fila de Generala eligiendo «Servida».</p>
+      <h3>Doble Generala</h3>
+      <p>Otra Generala después de haber anotado 50 en Generala. Vale 100 puntos. Una Generala tachada no la habilita.</p>
+      <h3>Final</h3>
+      <p>Si nadie saca Generala servida, la partida termina cuando todas las casillas de la planilla están anotadas. Gana quien sume más puntos; si hay empate, ganan todos los empatados.</p>
+    </div>
+  </dialog>
+
+  <dialog id="result" aria-labelledby="result-title"></dialog>
+</body>
+</html>

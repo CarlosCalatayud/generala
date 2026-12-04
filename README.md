@@ -48,6 +48,21 @@ El workflow `.github/workflows/ios.yml` se ejecuta en un Mac de GitHub (`macos-1
 
 Para jugar desde el navegador, descarga ese artefacto y descomprímelo una vez: dentro aparece `Generala-appetize.zip`. Sube ese archivo, sin descomprimirlo, a [appetize.io](https://appetize.io) eligiendo la plataforma iOS.
 
+## Versión web instalable (gratis)
+
+En `web/` hay una versión web de la app (PWA) con la misma planilla, reglas, bienvenida y bandera. Es la forma gratuita de compartirla: se instala desde Safari, funciona sin conexión y no caduca.
+
+**Publicarla (una sola vez):**
+1. El repositorio debe ser **público** (GitHub Pages gratis no publica repositorios privados): *Settings › General › Change visibility*.
+2. *Settings › Pages › Build and deployment › Source*: **GitHub Actions**.
+3. Haz `git push` (o lanza **Actions › Web › Run workflow**). El workflow `pages.yml` ejecuta las pruebas y publica `web/` en `https://TU_USUARIO.github.io/generala/`.
+
+**Instalarla en un iPhone:** abre el enlace en **Safari**, toca **Compartir** › **Añadir a pantalla de inicio** › **Añadir**. Aparece el icono con la bandera; ábrela desde ahí (no desde Safari) para que se guarde la partida y funcione sin conexión.
+
+**Probar en local:** `cd web && python3 -m http.server 8000` y abre `http://localhost:8000`. Pruebas de la lógica: `cd web && npm test` (Node 18 o posterior).
+
+Al publicar cambios en la web, sube el número de `CACHE` en `web/sw.js` para que los iPhone descarguen la versión nueva (se aplica al volver a abrir la app).
+
 ## Instalar en un iPhone desde Windows (Sideloadly)
 
 El workflow también publica el artefacto **Generala-iphone**, que contiene `Generala.ipa`: la app compilada para iPhone, sin firmar. Para instalarla, Sideloadly la firma con tu Apple ID gratuito:
